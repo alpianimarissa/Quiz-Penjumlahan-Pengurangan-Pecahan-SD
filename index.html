@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Interaktif Pecahan - 25 Soal Evaluasi Kelas 4 SD</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0fdf4;
+            color: #1e293b;
+        }
+        .font-fredoka {
+            font-family: 'Fredoka', cursive, sans-serif;
+        }
+        /* Format Tampilan Pecahan Matematika */
+        .fraction {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            text-align: center;
+            padding: 0 4px;
+            font-weight: 700;
+        }
+        .fraction .top {
+            border-bottom: 2px solid currentColor;
+            padding-bottom: 2px;
+            line-height: 1.1;
+        }
+        .fraction .bottom {
+            padding-top: 2px;
+            line-height: 1.1;
+        }
+        /* Hide Scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col pb-16">
+
+    <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-indigo-600 text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl bg-white/20 p-2 rounded-2xl backdrop-blur-sm">🏆</span>
+                <div>
+                    <h1 class="font-fredoka text-xl md:text-2xl font-bold tracking-wide">Kuis Pecahan 25 Soal</h1>
+                    <p class="text-xs text-emerald-100 font-medium">Penjumlahan & Pengurangan Penyebut Berbeda + Penyederhanaan</p>
+                </div>
+            </div>
+
+            <!-- Stats & Auto-Save Bar -->
+            <div class="flex items-center space-x-3 bg-white/10 px-4 py-1.5 rounded-full border border-white/20 text-xs sm:text-sm">
+                <div class="flex items-center space-x-1 text-amber-300 font-bold">
+                    <span>⭐</span>
+                    <span id="score-display">0</span>
+                    <span class="text-white/80 font-normal text-xs">Skor</span>
+                </div>
+                <div class="h-4 w-[1px] bg-white/30"></div>
+                <div class="flex items-center space-x-1 text-cyan-200 font-bold">
+                    <span>🎯</span>
+                    <span id="progress-text">0 / 25</span>
+                </div>
+                <div class="h-4 w-[1px] bg-white/30"></div>
+                <div id="save-status" class="flex items-center gap-1 text-emerald-200 font-medium text-xs bg-emerald-800/80 px-2.5 py-0.5 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>Tersimpan</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 mt-6 flex-1 w-full space-y-6">
+
+        <!-- DASHBOARD STATS & QUICK NAV -->
+        <section class="bg-white rounded-3xl p-5 shadow-sm border border-emerald-100 space-y-4">
+            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+                <div>
+                    <h2 class="font-fredoka text-lg text-slate-800 flex items-center gap-2">
+                        <span>🗺️</span> Peta Navigasi Soal
+                    </h2>
+                    <p class="text-xs text-slate-500">Klik nomor untuk melompat langsung ke soal tersebut.</p>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="filterQuestions('all')" id="btn-filter-all" class="px-3 py-1 text-xs rounded-lg font-bold bg-emerald-600 text-white shadow-sm">Semua (25)</button>
+                    <button onclick="filterQuestions('unanswered')" id="btn-filter-unanswered" class="px-3 py-1 text-xs rounded-lg font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Belum Dijawab</button>
+                    <button onclick="filterQuestions('answered')" id="btn-filter-answered" class="px-3 py-1 text-xs rounded-lg font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700">Sudah Dijawab</button>
+                    <button onclick="openResetModal()" class="px-3 py-1 text-xs rounded-lg font-semibold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 ml-auto">Ulangi Kuis</button>
+                </div>
+            </div>
+
+            <!-- Number Grid Nav -->
+            <div id="question-grid" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-25 gap-2">
+                <!-- Grid items populated by JS -->
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="space-y-1 pt-2">
+                <div class="flex justify-between text-xs font-semibold text-slate-600">
+                    <span>Kemajuan Pengerjaan Soal</span>
+                    <span id="percent-text">0% Completed</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-3 overflow-hidden border border-slate-200">
+                    <div id="progress-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full w-0 transition-all duration-300"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- QUESTIONS LIST CONTAINER -->
+        <section id="questions-container" class="space-y-6">
+            <!-- 25 Questions will be injected dynamically by JavaScript -->
+        </section>
+
+    </main>
+
+    <!-- MODAL POPUP: SELESAI KUIS / HASIL -->
+    <div id="result-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border-4 border-emerald-400 animate-bounce-short">
+            <div class="text-6xl">🎉</div>
+            <h3 class="font-fredoka text-2xl font-bold text-slate-800">Luar Biasa! Kuis Selesai</h3>
+            <p class="text-sm text-slate-600">Kamu telah menyelesaikan seluruh 25 Soal Penjumlahan & Pengurangan Pecahan!</p>
+
+            <div class="bg-emerald-50 rounded-2xl p-4 border border-emerald-200 space-y-2">
+                <div class="flex justify-between items-center text-sm font-semibold">
+                    <span class="text-slate-600">Total Nilai:</span>
+                    <span id="final-score" class="text-2xl font-bold text-emerald-600">0 / 100</span>
+                </div>
+                <div class="flex justify-between items-center text-sm font-semibold">
+                    <span class="text-slate-600">Jawaban Benar:</span>
+                    <span id="final-correct" class="text-emerald-700 font-bold">0 Soal</span>
+                </div>
+                <div class="flex justify-between items-center text-sm font-semibold">
+                    <span class="text-slate-600">Akurasi:</span>
+                    <span id="final-accuracy" class="text-indigo-600 font-bold">0%</span>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeResultModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl text-sm transition">Tinjau Jawaban</button>
+                <button onclick="resetQuizData()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm shadow-md transition">Coba Lagi 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMATION RESET -->
+    <div id="reset-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center space-y-4 shadow-2xl border-2 border-slate-200">
+            <div class="text-4xl">⚠️</div>
+            <h3 class="font-fredoka text-xl font-bold text-slate-800">Ulangi Kuis Dari Awal?</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">Semua jawaban dan skor tersimpan akan dihapus. Apakah kamu yakin ingin mengulang?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeResetModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2 rounded-xl text-xs transition">Batal</button>
+                <button onclick="confirmResetQuiz()" class="flex-1 bg-red-600 hover:bg-red-700 text-white font-bold py-2 rounded-xl text-xs shadow-md transition">Ya, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* 25 MATH QUESTIONS DATA (Class 4 SD - All Different Denominators + Simplified Answers + Balanced Option Distribution) */
+        const quizData = [
+            {
+                id: 1,
+                num1: 1, den1: 2,
+                num2: 1, den2: 4,
+                op: "+",
+                options: [
+                    { num: 3, den: 4, text: "3/4" },
+                    { num: 2, den: 4, text: "2/4" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 5, den: 4, text: "5/4" }
+                ],
+                correctIndex: 0, // A
+                method: "Metode Pecahan Senilai",
+                explain: "Karena 4 adalah kelipatan dari 2, ubah 1/2 menjadi 2/4. Maka 2/4 + 1/4 = 3/4."
+            },
+            {
+                id: 2,
+                num1: 1, den1: 3,
+                num2: 1, den2: 6,
+                op: "+",
+                options: [
+                    { num: 2, den: 6, text: "2/6" },
+                    { num: 2, den: 3, text: "2/3" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 3, den: 4, text: "3/4" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 1/3 menjadi 2/6. Hasil 2/6 + 1/6 = 3/6. Sederhanakan 3/6 (dibagi 3) menjadi 1/2."
+            },
+            {
+                id: 3,
+                num1: 3, den1: 4,
+                num2: 1, den2: 2,
+                op: "-",
+                options: [
+                    { num: 2, den: 4, text: "2/4" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 1, den: 8, text: "1/8" },
+                    { num: 1, den: 4, text: "1/4" }
+                ],
+                correctIndex: 3, // D
+                method: "Metode Pecahan Senilai",
+                explain: "Ubah 1/2 menjadi 2/4. Hasil pengurangan: 3/4 - 2/4 = 1/4."
+            },
+            {
+                id: 4,
+                num1: 5, den1: 6,
+                num2: 1, den2: 3,
+                op: "-",
+                options: [
+                    { num: 4, den: 6, text: "4/6" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 1, den: 3, text: "1/3" },
+                    { num: 2, den: 3, text: "2/3" }
+                ],
+                correctIndex: 1, // B
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 1/3 menjadi 2/6. Maka 5/6 - 2/6 = 3/6. Sederhanakan 3/6 (dibagi 3) menjadi 1/2."
+            },
+            {
+                id: 5,
+                num1: 1, den1: 2,
+                num2: 1, den2: 3,
+                op: "+",
+                options: [
+                    { num: 2, den: 5, text: "2/5" },
+                    { num: 1, den: 6, text: "1/6" },
+                    { num: 3, den: 4, text: "3/4" },
+                    { num: 5, den: 6, text: "5/6" }
+                ],
+                correctIndex: 3, // D
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (1×3) + (1×2) = 3 + 2 = 5 untuk pembilang. Penyebut: 2×3 = 6. Hasilnya 5/6."
+            },
+            {
+                id: 6,
+                num1: 2, den1: 3,
+                num2: 1, den2: 4,
+                op: "-",
+                options: [
+                    { num: 5, den: 12, text: "5/12" },
+                    { num: 1, den: 12, text: "1/12" },
+                    { num: 7, den: 12, text: "7/12" },
+                    { num: 1, den: 1, text: "1" }
+                ],
+                correctIndex: 0, // A
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (2×4) - (1×3) = 8 - 3 = 5. Penyebut: 3×4 = 12. Hasilnya 5/12."
+            },
+            {
+                id: 7,
+                num1: 1, den1: 5,
+                num2: 3, den2: 10,
+                op: "+",
+                options: [
+                    { num: 4, den: 10, text: "4/10" },
+                    { num: 3, den: 5, text: "3/5" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 2, den: 5, text: "2/5" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 1/5 menjadi 2/10. Hasil: 2/10 + 3/10 = 5/10. Sederhanakan 5/10 (dibagi 5) menjadi 1/2."
+            },
+            {
+                id: 8,
+                num1: 7, den1: 8,
+                num2: 1, den2: 4,
+                op: "-",
+                options: [
+                    { num: 6, den: 8, text: "6/8" },
+                    { num: 3, den: 4, text: "3/4" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 5, den: 8, text: "5/8" }
+                ],
+                correctIndex: 3, // D
+                method: "Metode Pecahan Senilai",
+                explain: "Ubah 1/4 menjadi 2/8. Maka 7/8 - 2/8 = 5/8."
+            },
+            {
+                id: 9,
+                num1: 2, den1: 5,
+                num2: 1, den2: 2,
+                op: "+",
+                options: [
+                    { num: 3, den: 7, text: "3/7" },
+                    { num: 9, den: 10, text: "9/10" },
+                    { num: 7, den: 10, text: "7/10" },
+                    { num: 4, den: 5, text: "4/5" }
+                ],
+                correctIndex: 1, // B
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (2×2) + (1×5) = 4 + 5 = 9. Penyebut: 5×2 = 10. Hasilnya 9/10."
+            },
+            {
+                id: 10,
+                num1: 3, den1: 4,
+                num2: 1, den2: 3,
+                op: "-",
+                options: [
+                    { num: 2, den: 1, text: "2" },
+                    { num: 1, den: 12, text: "1/12" },
+                    { num: 5, den: 12, text: "5/12" },
+                    { num: 7, den: 12, text: "7/12" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (3×3) - (1×4) = 9 - 4 = 5. Penyebut: 4×3 = 12. Hasilnya 5/12."
+            },
+            {
+                id: 11,
+                num1: 1, den1: 4,
+                num2: 5, den2: 12,
+                op: "+",
+                options: [
+                    { num: 2, den: 3, text: "2/3" },
+                    { num: 6, den: 12, text: "6/12" },
+                    { num: 3, den: 4, text: "3/4" },
+                    { num: 1, den: 2, text: "1/2" }
+                ],
+                correctIndex: 0, // A
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 1/4 menjadi 3/12. Hasil 3/12 + 5/12 = 8/12. Sederhanakan 8/12 (dibagi 4) menjadi 2/3."
+            },
+            {
+                id: 12,
+                num1: 4, den1: 5,
+                num2: 1, den2: 2,
+                op: "-",
+                options: [
+                    { num: 3, den: 3, text: "1" },
+                    { num: 2, den: 5, text: "2/5" },
+                    { num: 1, den: 10, text: "1/10" },
+                    { num: 3, den: 10, text: "3/10" }
+                ],
+                correctIndex: 3, // D
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (4×2) - (1×5) = 8 - 5 = 3. Penyebut: 5×2 = 10. Hasilnya 3/10."
+            },
+            {
+                id: 13,
+                num1: 1, den1: 6,
+                num2: 3, den2: 4,
+                op: "+",
+                options: [
+                    { num: 4, den: 10, text: "4/10" },
+                    { num: 11, den: 12, text: "11/12" },
+                    { num: 5, den: 6, text: "5/6" },
+                    { num: 7, den: 12, text: "7/12" }
+                ],
+                correctIndex: 1, // B
+                method: "Metode Penyebut Sama (KPK 12)",
+                explain: "KPK dari 6 dan 4 adalah 12. Ubah 1/6 jadi 2/12 dan 3/4 jadi 9/12. Hasil: 2/12 + 9/12 = 11/12."
+            },
+            {
+                id: 14,
+                num1: 5, den1: 8,
+                num2: 1, den2: 2,
+                op: "-",
+                options: [
+                    { num: 4, den: 6, text: "4/6" },
+                    { num: 3, den: 8, text: "3/8" },
+                    { num: 1, den: 8, text: "1/8" },
+                    { num: 1, den: 4, text: "1/4" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Pecahan Senilai",
+                explain: "Ubah 1/2 menjadi 4/8. Maka 5/8 - 4/8 = 1/8."
+            },
+            {
+                id: 15,
+                num1: 2, den1: 3,
+                num2: 1, den2: 5,
+                op: "+",
+                options: [
+                    { num: 13, den: 15, text: "13/15" },
+                    { num: 3, den: 8, text: "3/8" },
+                    { num: 11, den: 15, text: "11/15" },
+                    { num: 4, den: 5, text: "4/5" }
+                ],
+                correctIndex: 0, // A
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (2×5) + (1×3) = 10 + 3 = 13. Penyebut: 3×5 = 15. Hasilnya 13/15."
+            },
+            {
+                id: 16,
+                num1: 9, den1: 10,
+                num2: 2, den2: 5,
+                op: "-",
+                options: [
+                    { num: 7, den: 5, text: "7/5" },
+                    { num: 5, den: 10, text: "5/10" },
+                    { num: 3, den: 5, text: "3/5" },
+                    { num: 1, den: 2, text: "1/2" }
+                ],
+                correctIndex: 3, // D
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 2/5 menjadi 4/10. Maka 9/10 - 4/10 = 5/10. Sederhanakan 5/10 (dibagi 5) menjadi 1/2."
+            },
+            {
+                id: 17,
+                num1: 1, den1: 3,
+                num2: 2, den2: 5,
+                op: "+",
+                options: [
+                    { num: 3, den: 8, text: "3/8" },
+                    { num: 11, den: 15, text: "11/15" },
+                    { num: 8, den: 15, text: "8/15" },
+                    { num: 2, den: 15, text: "2/15" }
+                ],
+                correctIndex: 1, // B
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (1×5) + (2×3) = 5 + 6 = 11. Penyebut: 3×5 = 15. Hasilnya 11/15."
+            },
+            {
+                id: 18,
+                num1: 5, den1: 6,
+                num2: 3, den2: 4,
+                op: "-",
+                options: [
+                    { num: 2, den: 2, text: "1" },
+                    { num: 1, den: 6, text: "1/6" },
+                    { num: 1, den: 12, text: "1/12" },
+                    { num: 2, den: 12, text: "2/12" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Penyebut Sama (KPK 12)",
+                explain: "KPK dari 6 dan 4 adalah 12. Ubah 5/6 jadi 10/12 dan 3/4 jadi 9/12. Hasil: 10/12 - 9/12 = 1/12."
+            },
+            {
+                id: 19,
+                num1: 3, den1: 8,
+                num2: 1, den2: 4,
+                op: "+",
+                options: [
+                    { num: 5, den: 8, text: "5/8" },
+                    { num: 4, den: 12, text: "4/12" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 3, den: 4, text: "3/4" }
+                ],
+                correctIndex: 0, // A
+                method: "Metode Pecahan Senilai",
+                explain: "Ubah 1/4 menjadi 2/8. Hasil: 3/8 + 2/8 = 5/8."
+            },
+            {
+                id: 20,
+                num1: 7, den1: 9,
+                num2: 1, den2: 3,
+                op: "-",
+                options: [
+                    { num: 6, den: 6, text: "1" },
+                    { num: 2, den: 3, text: "2/3" },
+                    { num: 5, den: 9, text: "5/9" },
+                    { num: 4, den: 9, text: "4/9" }
+                ],
+                correctIndex: 3, // D
+                method: "Metode Pecahan Senilai",
+                explain: "Ubah 1/3 menjadi 3/9. Maka 7/9 - 3/9 = 4/9."
+            },
+            {
+                id: 21,
+                num1: 2, den1: 7,
+                num2: 1, den2: 2,
+                op: "+",
+                options: [
+                    { num: 3, den: 9, text: "3/9" },
+                    { num: 11, den: 14, text: "11/14" },
+                    { num: 9, den: 14, text: "9/14" },
+                    { num: 5, den: 14, text: "5/14" }
+                ],
+                correctIndex: 1, // B
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (2×2) + (1×7) = 4 + 7 = 11. Penyebut: 7×2 = 14. Hasilnya 11/14."
+            },
+            {
+                id: 22,
+                num1: 4, den1: 5,
+                num2: 3, den2: 10,
+                op: "-",
+                options: [
+                    { num: 1, den: 5, text: "1/5" },
+                    { num: 5, den: 10, text: "5/10" },
+                    { num: 1, den: 2, text: "1/2" },
+                    { num: 3, den: 5, text: "3/5" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 4/5 menjadi 8/10. Maka 8/10 - 3/10 = 5/10. Sederhanakan 5/10 (dibagi 5) menjadi 1/2."
+            },
+            {
+                id: 23,
+                num1: 1, den1: 4,
+                num2: 2, den2: 3,
+                op: "+",
+                options: [
+                    { num: 11, den: 12, text: "11/12" },
+                    { num: 3, den: 7, text: "3/7" },
+                    { num: 9, den: 12, text: "9/12" },
+                    { num: 3, den: 4, text: "3/4" }
+                ],
+                correctIndex: 0, // A
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (1×3) + (2×4) = 3 + 8 = 11. Penyebut: 4×3 = 12. Hasilnya 11/12."
+            },
+            {
+                id: 24,
+                num1: 8, den1: 15,
+                num2: 1, den2: 3,
+                op: "-",
+                options: [
+                    { num: 7, den: 12, text: "7/12" },
+                    { num: 1, den: 5, text: "1/5" },
+                    { num: 3, den: 15, text: "3/15" },
+                    { num: 2, den: 5, text: "2/5" }
+                ],
+                correctIndex: 1, // B
+                method: "Metode Pecahan Senilai + Penyederhanaan",
+                explain: "Ubah 1/3 menjadi 5/15. Maka 8/15 - 5/15 = 3/15. Sederhanakan 3/15 (dibagi 3) menjadi 1/5."
+            },
+            {
+                id: 25,
+                num1: 1, den1: 2,
+                num2: 2, den2: 5,
+                op: "+",
+                options: [
+                    { num: 3, den: 7, text: "3/7" },
+                    { num: 7, den: 10, text: "7/10" },
+                    { num: 9, den: 10, text: "9/10" },
+                    { num: 4, den: 5, text: "4/5" }
+                ],
+                correctIndex: 2, // C
+                method: "Metode Kupu-Kupu (Kali Silang)",
+                explain: "Kali silang: (1×5) + (2×2) = 5 + 4 = 9. Penyebut: 2×5 = 10. Hasilnya 9/10."
+            }
+        ];
+
+        /* LOCALSTORAGE KEY & STATE MANAGEMENT */
+        const STORAGE_KEY = "pecahan_quiz_kelas4_v2";
+        let userState = {
+            answers: {}, // { qId: selectedOptionIndex }
+            score: 0
+        };
+
+        window.onload = function() {
+            loadState();
+            renderQuestionGrid();
+            renderQuestions();
+            updateStatsUI();
+        };
+
+        /* LOAD FROM LOCALSTORAGE */
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    userState = JSON.parse(saved);
+                } catch(e) {
+                    console.error("Gagal membaca storage", e);
+                }
+            }
+        }
+
+        /* SAVE TO LOCALSTORAGE */
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+            const saveEl = document.getElementById("save-status");
+            saveEl.classList.add("scale-105");
+            setTimeout(() => saveEl.classList.remove("scale-105"), 200);
+        }
+
+        /* RENDER QUESTIONS LIST */
+        function renderQuestions() {
+            const container = document.getElementById("questions-container");
+            container.innerHTML = "";
+
+            quizData.forEach((q, idx) => {
+                const userAns = userState.answers[q.id];
+                const isAnswered = userAns !== undefined;
+                const isCorrect = isAnswered && userAns === q.correctIndex;
+
+                const card = document.createElement("div");
+                card.id = `q-card-${q.id}`;
+                card.className = `question-card bg-white rounded-3xl p-5 sm:p-6 border-2 transition shadow-sm ${
+                    isAnswered 
+                        ? (isCorrect ? 'border-emerald-300 bg-emerald-50/20' : 'border-red-300 bg-red-50/20')
+                        : 'border-slate-200'
+                }`;
+
+                let optionsHTML = "";
+                q.options.forEach((opt, optIdx) => {
+                    let btnStyle = "border-slate-300 bg-white hover:bg-emerald-50 text-slate-700 hover:border-emerald-300";
+                    let iconBadge = "";
+
+                    if (isAnswered) {
+                        if (optIdx === q.correctIndex) {
+                            btnStyle = "border-emerald-500 bg-emerald-100 text-emerald-900 font-bold ring-2 ring-emerald-400";
+                            iconBadge = " 🟢";
+                        } else if (optIdx === userAns) {
+                            btnStyle = "border-red-400 bg-red-100 text-red-900 font-bold";
+                            iconBadge = " 🔴";
+                        } else {
+                            btnStyle = "border-slate-200 bg-slate-50 text-slate-400 opacity-60";
+                        }
+                    }
+
+                    optionsHTML += `
+                        <button 
+                            onclick="selectAnswer(${q.id}, ${optIdx})"
+                            ${isAnswered ? 'disabled' : ''}
+                            class="p-3 sm:p-4 rounded-2xl border-2 text-sm sm:text-base font-semibold flex items-center justify-between transition transform active:scale-95 ${btnStyle}">
+                            <div class="flex items-center space-x-2">
+                                <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs bg-white text-slate-600 font-bold">${String.fromCharCode(65 + optIdx)}</span>
+                                <span class="fraction"><span class="top">${opt.num}</span><span class="bottom">${opt.den}</span></span>
+                            </div>
+                            <span>${iconBadge}</span>
+                        </button>
+                    `;
+                });
+
+                let feedbackHTML = "";
+                if (isAnswered) {
+                    feedbackHTML = `
+                        <div class="mt-4 p-4 rounded-2xl text-xs sm:text-sm font-medium ${isCorrect ? 'bg-emerald-100/80 text-emerald-900 border border-emerald-300' : 'bg-red-100/80 text-red-900 border border-red-300'}">
+                            <div class="flex items-center space-x-2 font-bold text-base mb-1">
+                                <span>${isCorrect ? '🎉 Benar Pisan!' : '❌ Kurang Tepat!'}</span>
+                            </div>
+                            <p class="mb-2"><span class="font-bold">Strategi:</span> ${q.method}</p>
+                            <p class="leading-relaxed"><span class="font-bold">Pembahasan:</span> ${q.explain}</p>
+                        </div>
+                    `;
+                }
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                        <div class="flex items-center space-x-2">
+                            <span class="bg-indigo-600 text-white font-bold text-xs px-3 py-1 rounded-full">Soal #${q.id}</span>
+                            <span class="text-xs text-slate-500 font-semibold bg-slate-100 px-2.5 py-1 rounded-lg">⭐ +4 Poin</span>
+                        </div>
+                        <span class="text-xs font-semibold px-3 py-1 rounded-full ${isAnswered ? (isCorrect ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800') : 'bg-slate-100 text-slate-600'}">
+                            ${isAnswered ? (isCorrect ? 'Sudah Dijawab (Benar)' : 'Sudah Dijawab (Salah)') : 'Belum Dijawab'}
+                        </span>
+                    </div>
+
+                    <div class="mb-5 flex items-center gap-3 flex-wrap text-lg sm:text-xl font-bold text-slate-800">
+                        <span>Berapakah hasil dari</span>
+                        <div class="inline-flex items-center space-x-1 bg-slate-50 px-3 py-1.5 rounded-2xl border border-slate-200">
+                            <span class="fraction text-emerald-700"><span class="top">${q.num1}</span><span class="bottom">${q.den1}</span></span>
+                            <span class="text-indigo-600 px-1 font-fredoka text-2xl">${q.op}</span>
+                            <span class="fraction text-emerald-700"><span class="top">${q.num2}</span><span class="bottom">${q.den2}</span></span>
+                        </div>
+                        <span>?</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        ${optionsHTML}
+                    </div>
+
+                    ${feedbackHTML}
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        /* RENDER QUESTION GRID NAV */
+        function renderQuestionGrid() {
+            const grid = document.getElementById("question-grid");
+            grid.innerHTML = "";
+
+            quizData.forEach(q => {
+                const userAns = userState.answers[q.id];
+                const isAnswered = userAns !== undefined;
+                const isCorrect = isAnswered && userAns === q.correctIndex;
+
+                let btnBg = "bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+                if (isAnswered) {
+                    btnBg = isCorrect ? "bg-emerald-500 text-white border-emerald-600 font-bold" : "bg-red-500 text-white border-red-600 font-bold";
+                }
+
+                const btn = document.createElement("button");
+                btn.className = `w-full h-9 rounded-xl border text-xs font-bold transition flex items-center justify-center ${btnBg}`;
+                btn.innerText = q.id;
+                btn.onclick = () => scrollToQuestion(q.id);
+                grid.appendChild(btn);
+            });
+        }
+
+        /* SCROLL TO QUESTION */
+        function scrollToQuestion(id) {
+            const card = document.getElementById(`q-card-${id}`);
+            if (card) {
+                card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        /* USER SELECTS ANSWER */
+        function selectAnswer(qId, optionIdx) {
+            if (userState.answers[qId] !== undefined) return; // Prevent re-answering
+
+            userState.answers[qId] = optionIdx;
+            
+            // Calculate Score
+            recalculateScore();
+            saveState();
+
+            // Re-render UI
+            renderQuestions();
+            renderQuestionGrid();
+            updateStatsUI();
+
+            // Trigger Confetti if correct
+            const q = quizData.find(item => item.id === qId);
+            if (q && optionIdx === q.correctIndex && window.confetti) {
+                confetti({
+                    particleCount: 40,
+                    spread: 60,
+                    origin: { y: 0.7 }
+                });
+            }
+
+            // Check if all answered
+            if (Object.keys(userState.answers).length === 25) {
+                setTimeout(showResultModal, 800);
+            }
+        }
+
+        /* RECALCULATE SCORE */
+        function recalculateScore() {
+            let correctCount = 0;
+            quizData.forEach(q => {
+                if (userState.answers[q.id] === q.correctIndex) {
+                    correctCount++;
+                }
+            });
+            userState.score = correctCount * 4; // 25 * 4 = 100 max
+        }
+
+        /* UPDATE HEADER STATS & PROGRESS BAR */
+        function updateStatsUI() {
+            const totalAnswered = Object.keys(userState.answers).length;
+            document.getElementById("score-display").innerText = userState.score;
+            document.getElementById("progress-text").innerText = `${totalAnswered} / 25`;
+
+            const percent = Math.round((totalAnswered / 25) * 100);
+            document.getElementById("percent-text").innerText = `${percent}% Completed`;
+            document.getElementById("progress-bar").style.width = `${percent}%`;
+        }
+
+        /* FILTER QUESTIONS */
+        function filterQuestions(type) {
+            const cards = document.querySelectorAll(".question-card");
+            
+            // Update Active Filter Button
+            document.getElementById("btn-filter-all").className = `px-3 py-1 text-xs rounded-lg font-semibold ${type==='all'?'bg-emerald-600 text-white font-bold':'bg-slate-100 text-slate-700'}`;
+            document.getElementById("btn-filter-unanswered").className = `px-3 py-1 text-xs rounded-lg font-semibold ${type==='unanswered'?'bg-emerald-600 text-white font-bold':'bg-slate-100 text-slate-700'}`;
+            document.getElementById("btn-filter-answered").className = `px-3 py-1 text-xs rounded-lg font-semibold ${type==='answered'?'bg-emerald-600 text-white font-bold':'bg-slate-100 text-slate-700'}`;
+
+            cards.forEach(card => {
+                const id = parseInt(card.id.replace("q-card-", ""));
+                const isAnswered = userState.answers[id] !== undefined;
+
+                if (type === "all") {
+                    card.classList.remove("hidden");
+                } else if (type === "unanswered") {
+                    card.classList.toggle("hidden", isAnswered);
+                } else if (type === "answered") {
+                    card.classList.toggle("hidden", !isAnswered);
+                }
+            });
+        }
+
+        /* RESULT MODAL LOGIC */
+        function showResultModal() {
+            const totalAnswered = Object.keys(userState.answers).length;
+            let correctCount = 0;
+            quizData.forEach(q => {
+                if (userState.answers[q.id] === q.correctIndex) correctCount++;
+            });
+
+            const accuracy = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+
+            document.getElementById("final-score").innerText = `${userState.score} / 100`;
+            document.getElementById("final-correct").innerText = `${correctCount} dari 25 Soal`;
+            document.getElementById("final-accuracy").innerText = `${accuracy}%`;
+
+            document.getElementById("result-modal").classList.remove("hidden");
+
+            if (window.confetti) {
+                confetti({
+                    particleCount: 150,
+                    spread: 100,
+                    origin: { y: 0.5 }
+                });
+            }
+        }
+
+        function closeResultModal() {
+            document.getElementById("result-modal").classList.add("hidden");
+        }
+
+        /* RESET MODAL LOGIC */
+        function openResetModal() {
+            document.getElementById("reset-modal").classList.remove("hidden");
+        }
+
+        function closeResetModal() {
+            document.getElementById("reset-modal").classList.add("hidden");
+        }
+
+        function confirmResetQuiz() {
+            localStorage.removeItem(STORAGE_KEY);
+            userState = { answers: {}, score: 0 };
+            closeResetModal();
+            renderQuestions();
+            renderQuestionGrid();
+            updateStatsUI();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
